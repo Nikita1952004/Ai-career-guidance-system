@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Career Galaxy</title>
+<style>
+:root{color-scheme:light dark;--bg:#140f33;--text:#f3f0ff;--mute:#b0a9dc;--a:#ffb454;--b:#52e0cd;--ink:#140f33}
+@media (prefers-color-scheme:light){:root{--bg:#f0effc;--text:#1d1747;--mute:#59538a;--a:#a85400;--b:#00766c;--ink:#fff}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+main{max-width:880px;margin:auto;padding:28px 20px}
+header{text-align:center;padding:30px 0}
+h1{font-size:clamp(2rem,8vw,3.6rem);line-height:1.1;margin:10px 0}
+p,li{color:var(--mute)}
+svg{width:min(100%,320px);height:auto}
+.turn{animation:turn 24s linear infinite;transform-origin:100px 100px}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.turn{animation:none}}
+a.btn{display:inline-block;margin-top:14px;padding:12px 26px;border-radius:12px;background:var(--a);color:var(--ink);font-weight:600;text-decoration:none}
+section{border-top:2px solid var(--b);margin-top:36px;padding-top:8px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 200 200" aria-hidden="true">
+<g fill="none" stroke="var(--mute)" stroke-opacity=".4"><circle cx="100" cy="100" r="50"/><circle cx="100" cy="100" r="85"/></g>
+<circle cx="100" cy="100" r="18" fill="var(--a)"/>
+<g class="turn"><circle cx="150" cy="100" r="9" fill="var(--b)"/><circle cx="40" cy="40" r="12" fill="#a58bff"/><circle cx="100" cy="185" r="7" fill="var(--a)"/></g>
+</svg>
+<h1>Career Galaxy</h1>
+<p>An AI career guidance system that maps your skills to career paths.</p>
+<a class="btn" href="index.html">Open the app</a>
+</header>
+<section>
+<h2>The problem</h2>
+<p>Many students know their skills but not which careers those skills can lead to, or what to learn next.</p>
+</section>
+<section>
+<h2>What it does</h2>
+<ul>
+<li>Takes your skills with levels from 1 to 5.</li>
+<li>Suggests three careers with a match score.</li>
+<li>Shows skill gaps on a radar chart, with a roadmap.</li>
+</ul>
+</section>
+<section>
+<h2>Built with</h2>
+<p>HTML, CSS, JavaScript, SVG and Canvas. AI suggestions run in the Claude version; this hosted version uses a built-in career list.</p>
+</section>
+</main>
+</body>
+</html>

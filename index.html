@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Career Galaxy: AI Career Guidance</title>
+<meta name="claude:search" content="An AI career guidance system. Add your own skills with levels and watch them orbit your core, then get recommended careers with match scores, a skill radar chart and a roadmap. Career recommender and skill gap analyzer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Sora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140f33;--panel:#201a4a;--text:#f3f0ff;--mute:#b0a9dc;--line:#443b85;--a:#ffb454;--b:#52e0cd;--c:#b39bff;--ink:#140f33;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#f0effc;--panel:#fff;--text:#1d1747;--mute:#59538a;--line:#cbc6ee;--a:#a85400;--b:#00766c;--c:#5a3fd1;--ink:#fff}}
+:root[data-theme="light"]{color-scheme:light;--bg:#f0effc;--panel:#fff;--text:#1d1747;--mute:#59538a;--line:#cbc6ee;--a:#a85400;--b:#00766c;--c:#5a3fd1;--ink:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 Sora,system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:20px}
+h1,h2{font-family:Unbounded,Sora,sans-serif;font-weight:500;line-height:1.2;margin:0 0 10px}
+h1{font-size:clamp(1.7rem,6vw,3.2rem)}h2{font-size:1.15rem}
+p{color:var(--mute);margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;align-items:center}
+input,button{font:inherit;color:var(--text);border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:10px 14px;box-sizing:border-box;max-width:100%}
+button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.main{background:var(--a);border-color:var(--a);color:var(--ink);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.skill{display:grid;grid-template-columns:1fr 110px auto;gap:10px;align-items:center;margin:4px 0}
+input[type=range]{padding:0;accent-color:var(--b)}
+.skill button{padding:2px 10px}
+svg{width:100%;fill:var(--text);font-size:11px}
+.spin{animation:spin var(--t) linear infinite;transform-origin:200px 200px}
+.spin text{animation:spin var(--t) linear infinite reverse;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin,.spin text{animation:none}html{scroll-behavior:auto}}
+#results{margin-top:36px}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+nav strong{margin-right:auto;font-family:Unbounded,sans-serif;font-weight:500}
+nav a,footer{color:var(--mute);text-decoration:none}
+.hero{min-height:60vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;max-width:720px}
+.cta{display:inline-block;margin-top:18px;padding:12px 24px;border-radius:12px;background:var(--a);color:var(--ink);font-weight:600;text-decoration:none}
+.info{margin:56px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px}
+.tiles div{border-top:2px solid var(--c);padding-top:10px}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:16px 0}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#orbit{overflow:visible;filter:drop-shadow(0 0 6px var(--line))}
+#orbit.scan .spin,#orbit.scan .spin text{animation-duration:3s}
+.pulse{animation:pulse 2.4s ease-out infinite;transform-origin:200px 200px}
+@keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(2.6);opacity:0}}
+.card b{width:88px;height:88px;border-radius:50%;place-content:center;text-align:center;font-size:1.1rem!important;background:radial-gradient(closest-side,var(--panel) 78%,transparent 80%),conic-gradient(var(--b) calc(var(--p)*1%),var(--line) 0);margin-bottom:8px}
+#radar polygon{filter:drop-shadow(0 0 4px var(--b))}
+#road::after{content:'🚀';display:block;margin-left:-11px;font-size:20px}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
+.card{text-align:left;flex:1 1 180px}
+.card b{display:block;font:500 1.8rem Unbounded,sans-serif;color:var(--b)}
+.card[aria-pressed="true"]{border-color:var(--b);box-shadow:0 0 0 2px var(--b)}
+ol{list-style:none;padding:0;margin:8px 0;border-left:2px solid var(--c)}
+li{position:relative;padding:0 0 14px 18px}
+li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--c)}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<nav aria-label="Main"><strong>Career Galaxy</strong><a href="#how">How it works</a><a href="#features">Features</a><a href="#tool">Try it</a></nav>
+<header class="hero">
+<h1>Map your skills. Find your orbit.</h1>
+<p>Career Galaxy turns what you already know into career paths, skill gaps and next steps.</p>
+<a class="cta" href="#tool">Map my skills</a>
+</header>
+<section id="how" class="info">
+<h2>How it works</h2>
+<div class="tiles">
+<div><h2>1. Add skills</h2><p>Type any skill and rate yourself from 1 to 5.</p></div>
+<div><h2>2. Get paths</h2><p>See three careers ranked by how well your levels match.</p></div>
+<div><h2>3. Close the gap</h2><p>Compare on the radar chart and follow the roadmap.</p></div>
+</div>
+</section>
+<section id="features" class="info">
+<h2>Features</h2>
+<div class="tiles">
+<div><h2>Skill orbit</h2><p>Your stronger skills circle closer to you.</p></div>
+<div><h2>Skill radar</h2><p>Your level and the role’s needs in one picture.</p></div>
+<div><h2>Roadmap</h2><p>Clear next steps for the career you pick.</p></div>
+</div>
+</section>
+<div class="grid" id="tool">
+<section>
+<h2>Your skills</h2>
+<p>Add any skill, then slide to set how good you are (1 to 5).</p>
+<div class="row"><input id="new" placeholder="e.g. Python, video editing" aria-label="New skill"><button id="add">Add skill</button></div>
+<div id="list"></div>
+<input id="like" style="width:100%;margin-top:8px" placeholder="What do you enjoy? (optional)" aria-label="Interests">
+<div class="row"><button class="main" id="go">Get my recommendations</button></div>
+<p id="msg" role="status"></p>
+</section>
+<svg id="orbit" viewBox="0 0 400 400" role="img" aria-label="Your skills orbiting you; stronger skills sit closer"></svg>
+</div>
+<section id="results" hidden>
+<h2>Your career paths</h2>
+<p id="source"></p>
+<div class="row" id="cards"></div>
+<div class="grid">
+<div><svg id="radar" viewBox="0 0 400 340" role="img"></svg><p>Teal is your level. The dashed line is what the role needs.</p></div>
+<div><h2 id="role"></h2><p id="why"></p><ol id="road"></ol></div>
+</div>
+</section>
+<footer>Career Galaxy is a student project. Treat its suggestions as a starting point, not a final decision.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const BASE = [
+ ['AI Engineer',{Python:5,Math:4,Statistics:4,Cloud:3}],
+ ['Data Analyst',{Excel:4,Statistics:4,SQL:4,Communication:3}],
+ ['Cloud Security Analyst',{Cloud:4,Security:5,Python:3,Writing:2}],
+ ['Web Developer',{JavaScript:5,HTML:4,CSS:4,Design:2}],
+ ['UX Designer',{Design:5,Communication:4,Writing:3,HTML:2}],
+ ['Digital Marketer',{Writing:4,Communication:4,'Video editing':3,Excel:2}],
+ ['Software Developer',{Programming:4,'Data structures':4,SQL:3,Communication:2}],
+ ['Android Developer',{Android:5,Programming:4,Design:2,SQL:2}],
+ ['Machine Learning Engineer',{Python:5,'Machine learning':5,Math:4,SQL:3}],
+ ['Database Administrator',{SQL:5,Programming:2,Security:3,Cloud:3}],
+ ['Software Tester',{Testing:4,Programming:3,Communication:3,SQL:2}],
+ ['Network Engineer',{Networking:5,Security:3,Cloud:3,Communication:2}],
+ ['Graphic Designer',{Design:5,'Video editing':3,Communication:3}],
+ ['Content Creator',{'Video editing':4,Writing:4,Communication:4,Design:3}],
+ ['Teacher or Trainer',{Teaching:5,Communication:5,Writing:3}],
+ ['Accountant',{Accounting:5,Excel:4,Math:3}],
+ ['HR Executive',{Communication:5,Leadership:3,Writing:3,Excel:2}],
+ ['Backend Developer',{JavaScript:4,Python:3,SQL:3,Programming:4}]
+];
+const ALIAS = [
+ [/data analy|power ?bi|tableau/, 'excel', 'statistics', 'sql'],
+ [/python/, 'python', 'programming'], [/^(java|c|c\+\+|c#|kotlin|php|coding|programming)$|core java/, 'programming'],
+ [/javascript|^js$|react|node/, 'javascript', 'programming'], [/^html/, 'html'], [/^css/, 'css'],
+ [/android|flutter/, 'android'], [/sql|database|dbms/, 'sql'], [/dsa|data struct|algorithm/, 'data structures'],
+ [/^ml$|^ai$|machine|deep learning|nlp/, 'machine learning'], [/math/, 'math'], [/stat/, 'statistics'],
+ [/excel/, 'excel'], [/cloud|aws|azure/, 'cloud'], [/secur|hacking/, 'security'], [/network/, 'networking'],
+ [/design|figma|photoshop|canva|drawing|ui|ux/, 'design'], [/video|editing/, 'video editing'],
+ [/writ|blog/, 'writing'], [/communicat|speak|english/, 'communication'], [/lead|manag/, 'leadership'],
+ [/teach|train/, 'teaching'], [/account|tally|finance/, 'accounting'], [/test|^qa$/, 'testing']
+];
+function tags(name){
+  const n = name.trim().toLowerCase();
+  const hit = ALIAS.filter(a => a[0].test(n)).flatMap(a => a.slice(1));
+  return hit.length ? hit : [n];
+}
+let skills = [{n:'Python',v:3},{n:'Communication',v:4}], paths = [], sel = 0;
+try { const s = JSON.parse(localStorage.getItem('skills')); if (Array.isArray(s)) skills = s; } catch (e) {}
+const ready = window.claude ? window.claude.use('sample') : Promise.resolve(null);
+function el(tag, props, parent){
+  const e = Object.assign(document.createElement(tag), props);
+  parent.append(e);
+  return e;
+}
+function svg(tag, attrs, parent, text){
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text) e.textContent = text;
+  parent.append(e);
+  return e;
+}
+const level = name => {
+  const want = tags(name)[0];
+  return Math.max(0, ...skills.filter(s => tags(s.n).includes(want)).map(s => s.v));
+};
+function score(p){
+  let got = 0, need = 0;
+  for (const r of p.skills) { got += Math.min(level(r.name), r.level); need += r.level; }
+  return need ? Math.round(100 * got / need) : 0;
+}
+function orbit(){
+  const o = $('orbit'); o.replaceChildren();
+  for (let v = 1; v <= 5; v++) svg('circle', {cx:200, cy:200, r:190 - v*26, fill:'none', stroke:'var(--line)'}, o);
+  const glow = svg('radialGradient', {id:'sun'}, svg('defs', {}, o));
+  svg('stop', {offset:'30%', 'stop-color':'var(--a)'}, glow);
+  svg('stop', {offset:'100%', 'stop-color':'var(--a)', 'stop-opacity':0}, glow);
+  svg('circle', {class:'pulse', cx:200, cy:200, r:22, fill:'none', stroke:'var(--a)'}, o);
+  svg('circle', {cx:200, cy:200, r:42, fill:'url(#sun)'}, o);
+  svg('text', {x:200, y:240, 'text-anchor':'middle'}, o, 'You');
+  skills.forEach((s,i) => {
+    const r = 190 - s.v*26, a = i * 2.4;
+    const g = svg('g', {class:'spin', style:`--t:${30 + i%5*9}s`}, o);
+    const x = 200 + r*Math.cos(a), y = 200 + r*Math.sin(a);
+    const col = ['var(--b)','var(--c)','var(--a)'][i%3];
+    svg('line', {x1:200, y1:200, x2:x, y2:y, stroke:col, 'stroke-opacity':.3, 'stroke-dasharray':'2 4'}, g);
+    svg('circle', {cx:x, cy:y, r:11 + s.v*1.5, fill:col, 'fill-opacity':.2}, g);
+    svg('circle', {cx:x, cy:y, r:5 + s.v*1.5, fill:col}, g);
+    if (s.v > 3) svg('ellipse', {cx:x, cy:y, rx:16 + s.v, ry:4, fill:'none', stroke:col, transform:`rotate(-20 ${x} ${y})`}, g);
+    svg('text', {x, y:y - 16, 'text-anchor':'middle'}, g, s.n);
+  });
+}
+function changed(){
+  try { localStorage.setItem('skills', JSON.stringify(skills)); } catch (e) {}
+  orbit(); if (paths.length) show();
+}
+function list(){
+  $('list').replaceChildren();
+  skills.forEach((s,i) => {
+    const row = el('div', {className:'skill'}, $('list'));
+    const name = el('span', {textContent:`${s.n} (${s.v})`}, row);
+    const range = el('input', {type:'range', min:1, max:5, value:s.v, ariaLabel:s.n + ' level'}, row);
+    range.oninput = () => { s.v = +range.value; name.textContent = `${s.n} (${s.v})`; changed(); };
+    el('button', {textContent:'×', ariaLabel:'Remove ' + s.n}, row).onclick = () => { skills.splice(i,1); list(); changed(); };
+  });
+}
+function add(){
+  const n = $('new').value.trim().slice(0,30);
+  if (!n || skills.some(s => s.n.toLowerCase() === n.toLowerCase()) || skills.length >= 12) { $('msg').textContent = 'Enter a new skill (12 at most).'; return; }
+  skills.push({n, v:3}); $('new').value = ''; $('msg').textContent = ''; list(); changed();
+}
+function show(){
+  $('results').hidden = false; $('cards').replaceChildren();
+  paths.forEach((p,i) => {
+    const b = el('button', {className:'card', ariaPressed:String(i === sel)}, $('cards'));
+    el('b', {textContent:score(p) + '%'}, b).style.setProperty('--p', score(p)); el('span', {textContent:p.title}, b);
+    b.onclick = () => { sel = i; show(); };
+  });
+  const p = paths[sel], R = $('radar'), n = p.skills.length;
+  $('role').textContent = p.title; $('why').textContent = p.why || '';
+  R.replaceChildren(); R.setAttribute('aria-label', p.skills.map(s => `${s.name}: you ${level(s.name)}, needed ${s.level}`).join('; '));
+  const pt = (i,v) => [200 + v*24*Math.sin(i*2*Math.PI/n), 170 - v*24*Math.cos(i*2*Math.PI/n)];
+  const poly = (f, attrs) => svg('polygon', {points:p.skills.map((s,i) => pt(i,f(s)).join()).join(' '), ...attrs}, R);
+  for (let v = 1; v <= 5; v++) poly(() => v, {fill:'none', stroke:'var(--line)'});
+  poly(s => level(s.name), {fill:'var(--b)', 'fill-opacity':.35, stroke:'var(--b)', 'stroke-width':2});
+  poly(s => s.level, {fill:'none', stroke:'var(--a)', 'stroke-width':2, 'stroke-dasharray':'5 4'});
+  p.skills.forEach((s,i) => { const [x,y] = pt(i,6); svg('text', {x, y, 'text-anchor':'middle'}, R, s.name); });
+  const gaps = p.skills.filter(s => level(s.name) < s.level).map(s => s.name);
+  const steps = p.roadmap?.length ? p.roadmap : [
+    gaps.length ? 'Learn and practise: ' + gaps.join(', ') : 'Deepen your strongest skill',
+    'Build one project for this role and put it on GitHub', 'Apply for internships and ask for feedback'];
+  $('road').replaceChildren();
+  steps.forEach(t => el('li', {textContent:t}, $('road')));
+}
+function fallback(){
+  return BASE.map(([title,r]) => ({title, skills:Object.entries(r).map(([name,level]) => ({name, level}))}))
+    .filter(p => score(p) > 0)
+    .sort((a,b) => rank(b) - rank(a)).slice(0,3);
+}
+function rank(p){
+  const liked = $('like').value.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+  const text = (p.title + ' ' + p.skills.map(s => s.name).join(' ')).toLowerCase();
+  return score(p) + (liked.some(w => text.includes(w)) ? 15 : 0);
+}
+$('go').onclick = async () => {
+  if (!skills.length) { $('msg').textContent = 'Add at least one skill first.'; return; }
+  paths = [];
+  $('go').disabled = true; $('msg').textContent = 'Reading your skills…'; $('orbit').classList.add('scan');
+  let note = 'Suggested by AI from your skills. Check job listings before deciding.';
+  try {
+    const sample = await ready;
+    if (!sample) throw new Error('no AI');
+    const data = await sample.json(`Recommend 3 careers. My skills with level 1-5: ${skills.map(s => s.n + ' ' + s.v).join(', ')}. Interests: ${$('like').value || 'not given'}. Reply with JSON only: {"careers":[{"title":"","why":"one sentence","skills":[{"name":"","level":1}],"roadmap":["3 short steps"]}]}. Each career has 5 required skills, level 1-5. Reuse my exact skill names where they apply.`, {cache:false});
+    paths = data.careers.filter(c => c.skills?.length >= 3).slice(0,3);
+    if (!paths.length) throw new Error('empty');
+    paths.sort((a,b) => score(b) - score(a));
+  } catch (e) {
+    paths = fallback();
+    note = 'Matched from a built-in list of 19 careers, not by AI.';
+    if (!paths.length) {
+      $('results').hidden = true; $('go').disabled = false; $('orbit').classList.remove('scan');
+      $('msg').textContent = 'No match yet. Try skills like Python, Java, SQL, Design, Writing or Excel.';
+      return;
+    }
+  }
+  $('orbit').classList.remove('scan');
+  sel = 0; $('source').textContent = note; $('msg').textContent = ''; $('go').disabled = false;
+  show(); $('results').scrollIntoView();
+};
+$('add').onclick = add;
+$('new').onkeydown = e => { if (e.key === 'Enter') add(); };
+list(); orbit();
+
+const sky = $('sky'), ctx = sky.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stars = Array.from({length:110}, () => [Math.random(), Math.random(), Math.random()]);
+function paint(t){
+  if (sky.width !== innerWidth || sky.height !== innerHeight) { sky.width = innerWidth; sky.height = innerHeight; }
+  ctx.clearRect(0, 0, sky.width, sky.height);
+  ctx.fillStyle = ctx.strokeStyle = getComputedStyle(document.body).color;
+  for (const [x,y,z] of stars) {
+    ctx.globalAlpha = .15 + .35 * Math.abs(Math.sin(t/1500 + z*9));
+    ctx.beginPath(); ctx.arc(x*sky.width, y*sky.height, z*1.6, 0, 7); ctx.fill();
+  }
+  const k = (t % 6000) / 900;
+  if (!still && k < 1) {
+    const x = sky.width * (.2 + .6*k), y = sky.height * (.05 + .3*k);
+    ctx.globalAlpha = 1 - k;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 90, y - 45); ctx.stroke();
+  }
+  if (!still) requestAnimationFrame(paint);
+}
+paint(0);
+if (still) addEventListener('resize', () => paint(0));
+</script>
+</body>
+</html>
